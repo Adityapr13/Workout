@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Workout Plan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #f7f5f2;
+            --surface: #ffffff;
+            --surface-2: #f0ede8;
+            --surface-3: #e8e4de;
+            --border: #ddd9d2;
+            --border-strong: #bfb9b0;
+            --text-1: #141210;
+            --text-2: #5a5550;
+            --text-3: #9b948c;
+            --green: #1a7a50;
+            --green-mid: #22a066;
+            --green-light: #e3f5ec;
+            --green-glow: rgba(26,122,80,0.15);
+            --red: #c0392b;
+            --red-light: #fdf0ee;
+            --amber: #b8760a;
+            --amber-light: #fdf5e6;
+            --display: 'Bebas Neue', sans-serif;
+            --body: 'Outfit', sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.05);
+            --shadow-lg: 0 16px 48px rgba(0,0,0,0.12), 0 4px 16px rgba(0,0,0,0.06);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--body);
+            background: var(--bg);
+            color: var(--text-1);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; } 50% { opacity: 0.3; }
+        }
+
+        .fade-up   { animation: fadeUp 0.6s ease both; }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+
+        /* HEADER */
+        header {
+            position: sticky; top: 0; z-index: 200;
+            background: rgba(247,245,242,0.92);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+        .header-inner {
+            max-width: 1140px; margin: 0 auto;
+            padding: 0 28px; height: 62px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo-mark {
+            width: 34px; height: 34px;
+            background: linear-gradient(135deg, var(--green) 0%, var(--green-mid) 100%);
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 8px; box-shadow: 0 2px 8px var(--green-glow);
+            font-size: 16px;
+        }
+        .logo-text {
+            font-family: var(--display);
+            font-size: 20px; letter-spacing: 0.08em; color: var(--text-1);
+        }
+        .header-pill {
+            display: flex; align-items: center; gap: 6px;
+            background: var(--green-light);
+            border: 1px solid rgba(26,122,80,0.2);
+            border-radius: 100px; padding: 5px 14px;
+            font-family: var(--mono); font-size: 10px; color: var(--green);
+            letter-spacing: 0.08em; text-transform: uppercase;
+        }
+        .live-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--green-mid);
+            animation: pulse-dot 2s infinite;
+        }
+        .header-nav { display: flex; gap: 4px; }
+        .header-nav a {
+            font-family: var(--body); font-size: 13px; font-weight: 500;
+            color: var(--text-2); text-decoration: none;
+            padding: 6px 14px; border-radius: 8px; transition: all 0.2s;
+        }
+        .header-nav a:hover { background: var(--surface-2); color: var(--text-1); }
+
+        /* PAGE */
+        .page { max-width: 1140px; margin: 0 auto; padding: 48px 28px 80px; }
+
+        /* HERO */
+        .hero {
+            background: var(--surface); border-radius: 20px;
+            overflow: hidden; box-shadow: var(--shadow-lg);
+            margin-bottom: 56px; position: relative;
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse 60% 80% at 90% 50%, rgba(26,122,80,0.07) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 60% at 10% 80%, rgba(26,122,80,0.04) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .hero-grid {
+            position: absolute; top: 0; right: 0;
+            width: 45%; height: 100%;
+            background-image:
+                linear-gradient(var(--border) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 32px 32px;
+            opacity: 0.5; pointer-events: none;
+            -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0,0,0,0.6) 40%);
+            mask-image: linear-gradient(90deg, transparent, rgba(0,0,0,0.6) 40%);
+        }
+        .hero-inner {
+            position: relative; z-index: 1;
+            padding: 64px 64px 56px;
+        }
+        .hero-eyebrow {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: var(--green-light);
+            border: 1px solid rgba(26,122,80,0.25);
+            border-radius: 100px; padding: 5px 14px 5px 8px;
+            margin-bottom: 28px;
+        }
+        .hero-eyebrow-dot {
+            width: 22px; height: 22px;
+            background: linear-gradient(135deg, var(--green), var(--green-mid));
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-size: 11px;
+        }
+        .hero-eyebrow-text {
+            font-family: var(--mono); font-size: 10px;
+            color: var(--green); letter-spacing: 0.1em; text-transform: uppercase;
+        }
+        .hero-title {
+            font-family: var(--display);
+            font-size: clamp(60px, 9vw, 104px);
+            line-height: 0.9; letter-spacing: 0.02em;
+            color: var(--text-1); margin-bottom: 6px;
+        }
+        .hero-title .accent {
+            background: linear-gradient(135deg, var(--green) 0%, var(--green-mid) 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-subtitle {
+            font-family: var(--display);
+            font-size: clamp(28px, 4vw, 48px);
+            letter-spacing: 0.02em; color: var(--text-3); margin-bottom: 28px;
+        }
+        .hero-desc {
+            font-size: 15px; font-weight: 400; color: var(--text-2);
+            line-height: 1.7; max-width: 480px; margin-bottom: 44px;
+        }
+        .hero-stats {
+            display: flex; gap: 0;
+            border: 1px solid var(--border); border-radius: 14px;
+            overflow: hidden; background: var(--surface);
+            width: fit-content; box-shadow: var(--shadow-sm);
+        }
+        .hero-stat {
+            padding: 18px 28px; border-right: 1px solid var(--border);
+        }
+        .hero-stat:last-child { border-right: none; }
+        .hero-stat-val {
+            font-family: var(--display); font-size: 38px; letter-spacing: 0.02em;
+            color: var(--text-1); line-height: 1; margin-bottom: 4px;
+        }
+        .hero-stat-val.green {
+            background: linear-gradient(135deg, var(--green), var(--green-mid));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-stat-lbl {
+            font-family: var(--mono); font-size: 10px;
+            color: var(--text-3); text-transform: uppercase; letter-spacing: 0.1em;
+        }
+
+        /* SECTION */
+        .section { margin-bottom: 64px; }
+        .section-head {
+            display: flex; align-items: center; gap: 16px; margin-bottom: 10px;
+        }
+        .section-num {
+            font-family: var(--display); font-size: 14px; letter-spacing: 0.1em;
+            background: linear-gradient(135deg, var(--green), var(--green-mid));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; white-space: nowrap;
+        }
+        .section-title {
+            font-family: var(--display); font-size: 32px; letter-spacing: 0.04em; color: var(--text-1);
+        }
+        .section-line { flex: 1; height: 1px; background: var(--border); }
+        .section-desc {
+            font-size: 14px; color: var(--text-2); line-height: 1.7;
+            margin-bottom: 28px; max-width: 680px;
+        }
+
+        /* PRINCIPLES */
+        .principles-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .pcard {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 16px; padding: 28px 30px;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+        .pcard:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+        .pcard-header {
+            display: flex; align-items: center; gap: 12px; margin-bottom: 22px;
+        }
+        .pcard-icon {
+            width: 40px; height: 40px; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px; background: var(--surface-2); border: 1px solid var(--border);
+        }
+        .pcard-title {
+            font-family: var(--display); font-size: 20px; letter-spacing: 0.05em; color: var(--text-1);
+        }
+        .rule-item {
+            display: flex; gap: 12px; align-items: flex-start;
+            padding: 14px 16px; border-radius: 10px; margin-bottom: 8px;
+        }
+        .rule-item:last-child { margin-bottom: 0; }
+        .rule-item.danger  { background: var(--red-light);   border-left: 3px solid var(--red); }
+        .rule-item.success { background: var(--green-light); border-left: 3px solid var(--green); }
+        .rule-item.warning { background: var(--amber-light); border-left: 3px solid var(--amber); }
+        .rule-icon { font-size: 14px; margin-top: 1px; flex-shrink: 0; }
+        .rule-strong { font-size: 13px; font-weight: 700; color: var(--text-1); margin-bottom: 2px; }
+        .rule-body { font-family: var(--mono); font-size: 11px; color: var(--text-2); line-height: 1.6; }
+        .step-row {
+            display: flex; gap: 14px; align-items: flex-start;
+            padding: 14px 0; border-bottom: 1px solid var(--border);
+        }
+        .step-row:last-child { border-bottom: none; }
+        .step-badge {
+            width: 26px; height: 26px; flex-shrink: 0;
+            background: linear-gradient(135deg, var(--green), var(--green-mid));
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            font-family: var(--mono); font-size: 10px; color: white; font-weight: 500;
+        }
+
+        /* ANALYTICS */
+        .analytics-panel {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 20px; padding: 40px 44px; box-shadow: var(--shadow-md);
+        }
+        .chart-wrapper { position: relative; height: 280px; }
+        .chart-footer {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+            background: var(--border); border: 1px solid var(--border);
+            border-radius: 12px; overflow: hidden; margin-top: 28px;
+        }
+        .chart-stat { background: var(--surface); padding: 16px 20px; text-align: center; }
+        .chart-stat-val {
+            font-family: var(--display); font-size: 30px; letter-spacing: 0.04em;
+            background: linear-gradient(135deg, var(--green), var(--green-mid));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .chart-stat-lbl {
+            font-family: var(--mono); font-size: 10px;
+            color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em;
+        }
+
+        /* DAY NAV */
+        .day-nav-wrap {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 16px 16px 0 0; padding: 10px;
+            box-shadow: var(--shadow-sm); overflow-x: auto;
+        }
+        .day-nav-wrap::-webkit-scrollbar { display: none; }
+        .day-nav { display: flex; gap: 4px; }
+        .day-btn {
+            flex: 1; min-width: 104px; background: transparent;
+            border: none; border-radius: 10px; padding: 12px 10px;
+            cursor: pointer; text-align: left; transition: all 0.2s;
+            position: relative; overflow: hidden;
+        }
+        .day-btn::before {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(135deg, var(--green), var(--green-mid));
+            opacity: 0; border-radius: 10px; transition: opacity 0.2s;
+        }
+        .day-btn:hover::before { opacity: 0.08; }
+        .day-btn.active::before { opacity: 1; }
+        .day-btn * { position: relative; z-index: 1; }
+        .day-btn-num {
+            font-family: var(--mono); font-size: 9px; color: var(--text-3);
+            letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px;
+        }
+        .day-btn.active .day-btn-num { color: rgba(255,255,255,0.6); }
+        .day-btn-title {
+            font-family: var(--display); font-size: 15px; letter-spacing: 0.05em;
+            color: var(--text-1); white-space: nowrap;
+        }
+        .day-btn.active .day-btn-title { color: white; }
+        .day-btn-sub {
+            font-family: var(--mono); font-size: 9px; color: var(--text-3); margin-top: 2px;
+        }
+        .day-btn.active .day-btn-sub { color: rgba(255,255,255,0.5); }
+
+        /* DAY CONTENT */
+        .day-content {
+            background: var(--surface);
+            border: 1px solid var(--border); border-top: none;
+            border-radius: 0 0 16px 16px; overflow: hidden;
+            box-shadow: var(--shadow-md);
+            animation: scaleIn 0.25s ease both;
+        }
+        .day-header {
+            padding: 28px 36px;
+            background: linear-gradient(135deg, var(--surface) 60%, var(--green-light) 100%);
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: flex-start; justify-content: space-between;
+            gap: 20px; flex-wrap: wrap;
+        }
+        .day-title {
+            font-family: var(--display); font-size: 38px; letter-spacing: 0.04em;
+            color: var(--text-1); margin-bottom: 8px;
+        }
+        .day-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+        .day-tag {
+            font-family: var(--mono); font-size: 10px;
+            padding: 3px 10px; border-radius: 100px;
+            letter-spacing: 0.06em; text-transform: uppercase;
+        }
+        .day-tag.green {
+            background: var(--green-light); color: var(--green);
+            border: 1px solid rgba(26,122,80,0.25);
+        }
+        .day-tag.muted {
+            background: var(--surface-2); color: var(--text-3); border: 1px solid var(--border);
+        }
+        .day-focus {
+            font-size: 13px; color: var(--text-2); max-width: 340px;
+            line-height: 1.7; padding: 14px 18px; border-radius: 10px;
+            background: white; border: 1px solid var(--border);
+            border-left: 3px solid var(--green); box-shadow: var(--shadow-sm);
+        }
+
+        /* PROGRESS */
+        .prog-bar-row {
+            padding: 0 36px; height: 44px;
+            display: flex; align-items: center; gap: 14px;
+            background: var(--surface-2); border-bottom: 1px solid var(--border);
+        }
+        .prog-label {
+            font-family: var(--mono); font-size: 10px; color: var(--text-3);
+            text-transform: uppercase; letter-spacing: 0.1em; white-space: nowrap;
+        }
+        .prog-track {
+            flex: 1; height: 4px; background: var(--border);
+            border-radius: 100px; overflow: hidden;
+        }
+        .prog-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--green), var(--green-mid));
+            border-radius: 100px;
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .prog-pct {
+            font-family: var(--display); font-size: 14px; letter-spacing: 0.04em;
+            color: var(--green); min-width: 44px; text-align: right;
+        }
+
+        /* EXERCISE TABLE */
+        .ex-table { width: 100%; border-collapse: collapse; }
+        .ex-table thead tr { background: var(--surface-2); border-bottom: 1px solid var(--border); }
+        .ex-table th {
+            padding: 10px 20px; font-family: var(--mono); font-size: 9px;
+            text-transform: uppercase; letter-spacing: 0.14em;
+            color: var(--text-3); font-weight: 500; text-align: left;
+        }
+        .ex-table th:first-child { width: 56px; text-align: center; }
+        .ex-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+        .ex-table tbody tr:last-child { border-bottom: none; }
+        .ex-table tbody tr:hover { background: var(--surface-2); }
+        .ex-table td { padding: 15px 20px; vertical-align: middle; }
+        .ex-table td:first-child { text-align: center; padding: 15px 8px; }
+        .ex-name { font-size: 14px; font-weight: 600; color: var(--text-1); margin-bottom: 2px; }
+        .ex-note-sm { font-family: var(--mono); font-size: 10px; color: var(--text-3); display: none; }
+        .ex-sets, .ex-reps {
+            font-family: var(--display); font-size: 18px; letter-spacing: 0.04em; color: var(--text-1);
+        }
+        .ex-note { font-family: var(--mono); font-size: 11px; color: var(--text-2); line-height: 1.5; }
+        .row-done { opacity: 0.4; }
+        .row-done .ex-name { text-decoration: line-through; }
+
+        /* CHECKBOX */
+        .cb {
+            appearance: none; width: 20px; height: 20px;
+            border: 2px solid var(--border-strong); border-radius: 6px;
+            outline: none; cursor: pointer; position: relative;
+            transition: all 0.2s; background: white;
+        }
+        .cb:hover:not(:checked) { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-glow); }
+        .cb:checked {
+            background: linear-gradient(135deg, var(--green), var(--green-mid));
+            border-color: transparent; box-shadow: 0 2px 8px var(--green-glow);
+        }
+        .cb:checked::after {
+            content: '✓'; font-size: 12px; color: white;
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%); font-weight: 700;
+        }
+
+        /* CIRCUIT */
+        .circuit-wrap { padding: 28px 36px; }
+        .circuit-label {
+            font-family: var(--mono); font-size: 10px; text-transform: uppercase;
+            letter-spacing: 0.14em; color: var(--text-3); margin-bottom: 16px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .circuit-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+        .circuit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .circ-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 18px 20px;
+            display: flex; gap: 12px; transition: all 0.2s; box-shadow: var(--shadow-sm);
+        }
+        .circ-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); border-color: var(--green); }
+        .circ-card.done { opacity: 0.4; }
+        .circ-card.done .circ-name { text-decoration: line-through; }
+        .circ-name { font-size: 13px; font-weight: 600; color: var(--text-1); margin-bottom: 4px; }
+        .circ-reps {
+            font-family: var(--display); font-size: 16px; letter-spacing: 0.04em;
+            color: var(--green); margin-bottom: 4px;
+        }
+        .circ-note { font-family: var(--mono); font-size: 10px; color: var(--text-3); line-height: 1.5; }
+
+        /* CARDIO */
+        .cardio-box {
+            background: linear-gradient(135deg, var(--green-light) 0%, rgba(255,255,255,0.8) 100%);
+            border: 1px solid rgba(26,122,80,0.2); border-radius: 12px; padding: 20px 24px;
+        }
+        .cardio-title {
+            font-family: var(--display); font-size: 16px; letter-spacing: 0.06em;
+            color: var(--green); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+        }
+        .cardio-opts { display: flex; flex-direction: column; gap: 8px; }
+        .cardio-opt {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 13px; color: var(--text-2);
+            padding: 10px 14px; border-radius: 8px;
+            background: white; border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+        }
+        .cardio-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green-mid); flex-shrink: 0; }
+
+        /* RECOVERY */
+        .recovery-wrap { padding: 36px; }
+        .recovery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .rec-card {
+            background: linear-gradient(135deg, var(--green-light) 0%, white 60%);
+            border: 1px solid rgba(26,122,80,0.2);
+            border-radius: 16px; padding: 28px; box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.2s, transform 0.2s;
+        }
+        .rec-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+        .rec-emoji { font-size: 36px; margin-bottom: 14px; }
+        .rec-name {
+            font-family: var(--display); font-size: 24px; letter-spacing: 0.04em;
+            color: var(--text-1); margin-bottom: 6px;
+        }
+        .rec-dur { font-family: var(--mono); font-size: 11px; color: var(--green); margin-bottom: 10px; }
+        .rec-note { font-size: 13px; color: var(--text-2); line-height: 1.6; }
+
+        /* FOOTER */
+        footer { background: var(--text-1); margin-top: 24px; }
+        .footer-inner {
+            max-width: 1140px; margin: 0 auto; padding: 24px 28px;
+            display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+        }
+        .footer-left {
+            font-family: var(--display); font-size: 20px;
+            letter-spacing: 0.06em; color: rgba(255,255,255,0.4);
+        }
+        .footer-badge {
+            font-family: var(--mono); font-size: 10px; color: var(--green-mid);
+            border: 1px solid rgba(34,160,102,0.3); padding: 5px 14px;
+            border-radius: 100px; letter-spacing: 0.08em; text-transform: uppercase;
+            background: rgba(34,160,102,0.08);
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 900px) {
+            .header-nav { display: none; }
+            .header-pill { display: none; }
+            .page { padding: 28px 20px 64px; }
+            .hero-inner { padding: 44px 32px 36px; }
+            .analytics-panel { padding: 28px 24px; }
+        }
+        @media (max-width: 640px) {
+            .header-inner { padding: 0 16px; height: 56px; }
+            .logo-text { font-size: 17px; }
+            .logo-mark { width: 30px; height: 30px; }
+            .page { padding: 16px 14px 60px; }
+            .hero { border-radius: 14px; margin-bottom: 36px; }
+            .hero-inner { padding: 28px 20px 24px; }
+            .hero-grid { display: none; }
+            .hero-eyebrow { margin-bottom: 18px; }
+            .hero-eyebrow-text { font-size: 9px; }
+            .hero-title { font-size: 54px; line-height: 0.88; margin-bottom: 4px; }
+            .hero-subtitle { font-size: 26px; margin-bottom: 16px; }
+            .hero-desc { font-size: 13px; margin-bottom: 28px; max-width: 100%; }
+            .hero-stats { width: 100%; display: grid; grid-template-columns: 1fr 1fr; border-radius: 12px; }
+            .hero-stat { padding: 14px 16px; }
+            .hero-stat:nth-child(2) { border-right: none; }
+            .hero-stat:nth-child(3) { border-top: 1px solid var(--border); }
+            .hero-stat:nth-child(4) { border-top: 1px solid var(--border); border-right: none; }
+            .hero-stat-val { font-size: 30px; }
+            .hero-stat-lbl { font-size: 9px; }
+            .section { margin-bottom: 40px; }
+            .section-title { font-size: 24px; }
+            .section-desc { font-size: 13px; margin-bottom: 20px; }
+            .principles-grid { grid-template-columns: 1fr; gap: 12px; }
+            .pcard { padding: 20px 18px; border-radius: 14px; }
+            .pcard-title { font-size: 16px; }
+            .rule-item { padding: 12px 14px; }
+            .rule-strong { font-size: 13px; }
+            .rule-body { font-size: 11px; }
+            .step-row { padding: 12px 0; }
+            .analytics-panel { padding: 18px 16px; border-radius: 14px; }
+            .chart-wrapper { height: 200px; }
+            .chart-footer { grid-template-columns: 1fr 1fr; }
+            .chart-stat { padding: 12px 10px; }
+            .chart-stat-val { font-size: 24px; }
+            .chart-stat-lbl { font-size: 9px; }
+            .day-nav-wrap { padding: 8px; border-radius: 12px 12px 0 0; }
+            .day-nav { gap: 6px; }
+            .day-btn { flex: 0 0 auto; min-width: 86px; padding: 10px; border-radius: 8px; }
+            .day-btn-num { font-size: 8px; }
+            .day-btn-title { font-size: 12px; }
+            .day-btn-sub { display: none; }
+            .day-content { border-radius: 0 0 14px 14px; }
+            .day-header { flex-direction: column; padding: 18px 16px; gap: 12px; }
+            .day-title { font-size: 28px; margin-bottom: 6px; }
+            .day-focus { max-width: 100%; font-size: 12px; padding: 10px 14px; }
+            .prog-bar-row { padding: 0 16px; height: 40px; }
+            .prog-label { font-size: 9px; }
+            .prog-pct { font-size: 13px; }
+            .ex-table th, .ex-table td { padding: 12px 10px; }
+            .ex-table th:first-child { width: 42px; }
+            .ex-table td:first-child { padding: 12px 4px; }
+            .ex-name { font-size: 13px; }
+            .ex-note-sm { display: block; font-size: 10px; margin-top: 2px; }
+            .ex-note-col { display: none; }
+            .ex-sets, .ex-reps { font-size: 14px; }
+            .cb { width: 18px; height: 18px; }
+            .circuit-wrap { padding: 16px; }
+            .circuit-grid { grid-template-columns: 1fr; gap: 8px; }
+            .circ-card { padding: 14px 16px; border-radius: 10px; }
+            .cardio-box { padding: 16px; border-radius: 10px; }
+            .cardio-title { font-size: 14px; margin-bottom: 10px; }
+            .cardio-opt { font-size: 12px; padding: 9px 12px; }
+            .recovery-wrap { padding: 16px; }
+            .recovery-grid { grid-template-columns: 1fr; gap: 10px; }
+            .rec-card { padding: 20px; border-radius: 12px; }
+            .rec-name { font-size: 20px; }
+            .rec-emoji { font-size: 28px; margin-bottom: 10px; }
+            .footer-inner { padding: 20px 16px; flex-direction: column; gap: 10px; text-align: center; }
+            .footer-left { font-size: 16px; }
+        }
+        @media (max-width: 380px) {
+            .hero-title { font-size: 44px; }
+            .hero-subtitle { font-size: 22px; }
+            .day-btn { min-width: 76px; }
+            .section-title { font-size: 21px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <div class="logo">
+            <div class="logo-mark"></div>
+            <span class="logo-text">WORKOUT PLAN</span>
+        </div>
+        <div class="header-pill"><div class="live-dot"></div> Spine-Safe · 7-Day Cycle</div>
+        <nav class="header-nav">
+            <a href="#principles">Principles</a>
+            <a href="#analytics">Volume</a>
+            <a href="#tracker">Tracker</a>
+        </nav>
+    </div>
+</header>
+
+<main class="page">
+
+    <!-- HERO -->
+    <section class="hero fade-up">
+        <div class="hero-bg"></div>
+        <div class="hero-grid"></div>
+        <div class="hero-inner">
+            <div class="hero-eyebrow fade-up delay-1">
+                <div class="hero-eyebrow-dot">🏋</div>
+                <span class="hero-eyebrow-text">Weekly Training Protocol · Hypertrophy Focus</span>
+            </div>
+            <h1 class="hero-title fade-up delay-2">BUILD<br><span class="accent">MUSCLE.</span></h1>
+            <div class="hero-subtitle fade-up delay-3">PROTECT YOUR SPINE.</div>
+            <p class="hero-desc fade-up delay-4">A structured 7-day protocol for balanced hypertrophy — built around spinal health. No heavy axial loading. Full progressive overload, every session.</p>
+            <div class="hero-stats fade-up delay-5">
+                <div class="hero-stat">
+                    <div class="hero-stat-val green">6</div>
+                    <div class="hero-stat-lbl">Training Days</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-val">97</div>
+                    <div class="hero-stat-lbl">Sets / Week</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-val green">5</div>
+                    <div class="hero-stat-lbl">Muscle Groups</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-val">0</div>
+                    <div class="hero-stat-lbl">Spinal Loads</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRINCIPLES -->
+    <section id="principles" class="section fade-up" style="scroll-margin-top:80px">
+        <div class="section-head">
+            <span class="section-num">01 —</span>
+            <span class="section-title">CORE PRINCIPLES</span>
+            <div class="section-line"></div>
+        </div>
+        <p class="section-desc">Non-negotiable constraints and progression directives. Review before every session.</p>
+        <div class="principles-grid">
+            <div class="pcard">
+                <div class="pcard-header">
+                    <div class="pcard-icon">🛡️</div>
+                    <span class="pcard-title">SAFETY CONSTRAINTS</span>
+                </div>
+                <div class="rule-item danger">
+                    <span class="rule-icon">🛑</span>
+                    <div><div class="rule-strong">No Heavy Spinal Loading</div><div class="rule-body">No deadlifts or heavy barbell squats. Use prescribed machine and dumbbell alternatives.</div></div>
+                </div>
+                <div class="rule-item success">
+                    <span class="rule-icon">📏</span>
+                    <div><div class="rule-strong">Neutral Spine Always</div><div class="rule-body">Core brace engaged throughout all push and pull movements.</div></div>
+                </div>
+                <div class="rule-item success">
+                    <span class="rule-icon">🪑</span>
+                    <div><div class="rule-strong">Bench-Supported Rows</div><div class="rule-body">Always bench-supported for DB rows — eliminates lumbar shear force.</div></div>
+                </div>
+                <div class="rule-item warning">
+                    <span class="rule-icon">⚠️</span>
+                    <div><div class="rule-strong">Listen to Your Body</div><div class="rule-body">Sharp or localized lower back pain = stop immediately, no exceptions.</div></div>
+                </div>
+            </div>
+
+            <div class="pcard">
+                <div class="pcard-header">
+                    <div class="pcard-icon">📈</div>
+                    <span class="pcard-title">PROGRESSION DIRECTIVES</span>
+                </div>
+                <div class="step-row">
+                    <div class="step-badge">01</div>
+                    <div><div class="rule-strong">Double Progression</div><div class="rule-body">Hit the top of the rep range before adding load. Reps first, then weight.</div></div>
+                </div>
+                <div class="step-row">
+                    <div class="step-badge">02</div>
+                    <div><div class="rule-strong">Gradual Load Increase</div><div class="rule-body">Top reps achieved with clean form → add 2.5–5 kg next session.</div></div>
+                </div>
+                <div class="step-row">
+                    <div class="step-badge">03</div>
+                    <div><div class="rule-strong">RPE Management</div><div class="rule-body">Keep 1–2 reps in reserve. Avoid absolute failure on compound lifts.</div></div>
+                </div>
+                <div class="step-row">
+                    <div class="step-badge">04</div>
+                    <div><div class="rule-strong">Form Over Weight</div><div class="rule-body">Lower back arching = weight too heavy. Drop the load immediately.</div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section id="analytics" class="section fade-up" style="scroll-margin-top:80px">
+        <div class="section-head">
+            <span class="section-num">02 —</span>
+            <span class="section-title">WEEKLY VOLUME</span>
+            <div class="section-line"></div>
+        </div>
+        <p class="section-desc">Total working sets per muscle group across the full 7-day cycle. Hover for exact values.</p>
+        <div class="analytics-panel">
+            <div class="chart-wrapper"><canvas id="volumeChart"></canvas></div>
+            <div class="chart-footer">
+                <div class="chart-stat"><div class="chart-stat-val">23</div><div class="chart-stat-lbl">Legs (peak)</div></div>
+                <div class="chart-stat"><div class="chart-stat-val">17</div><div class="chart-stat-lbl">Chest</div></div>
+                <div class="chart-stat"><div class="chart-stat-val">16</div><div class="chart-stat-lbl">Back</div></div>
+                <div class="chart-stat"><div class="chart-stat-val">97</div><div class="chart-stat-lbl">Total Sets</div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TRACKER -->
+    <section id="tracker" class="section fade-up" style="scroll-margin-top:80px">
+        <div class="section-head">
+            <span class="section-num">03 —</span>
+            <span class="section-title">DAILY TRACKER</span>
+            <div class="section-line"></div>
+        </div>
+        <p class="section-desc">Select a day, then check off exercises as you complete them.</p>
+        <div class="day-nav-wrap"><div class="day-nav" id="day-nav"></div></div>
+        <div id="day-content"></div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="footer-inner">
+        <span class="footer-left">PERFORMANCE PROTOCOL</span>
+        <span class="footer-badge">Spine-Safe Hypertrophy</span>
+    </div>
+</footer>
+
+<script>
+const DATA = {
+    day1:{id:'day1',label:'Day 1',title:'UPPER BODY',sub:'Strength + Hypertrophy',focus:'Heavy compound movements for chest, back, and shoulders.',type:'weights',exercises:[{name:'Smith Machine Bench Press',sets:4,reps:'6–8',note:'Controlled eccentric phase.'},{name:'Incline Dumbbell Press',sets:3,reps:'8–10',note:'30–45 degree incline.'},{name:'One-Arm DB Row',sets:3,reps:'8–10',note:'Bench supported for back safety.'},{name:'Wide-Grip Lat Pulldown',sets:3,reps:'10–12',note:"Pull to upper chest, don't lean back."},{name:'Seated DB Shoulder Press',sets:3,reps:'8–10',note:'Keep back flat against the seat.'},{name:'Lateral Raises',sets:3,reps:'12–15',note:'Focus on the side delt contraction.'}]},
+    day2:{id:'day2',label:'Day 2',title:'ABS + CARDIO',sub:'Core & Conditioning',focus:'Core stability and cardiovascular health.',type:'circuit',circuits:[{name:'CORE CIRCUIT — 3 ROUNDS',exercises:[{name:'Hanging Knee Raises',reps:'12 reps',note:'Avoid swinging.'},{name:'Reverse Crunch',reps:'15 reps',note:'Lower back pressed to floor.'},{name:'Plank',reps:'40–60 sec',note:'Straight line head to heels.'},{name:'Dead Bug',reps:'10 / side',note:'Slow and controlled.'}]}],cardio:{title:'CARDIO — CHOOSE ONE',options:['Incline Walk: 20–30 minutes','Cycling: 20 minutes moderate intensity','Mountain Climbers: 3 sets × 40 seconds']}},
+    day3:{id:'day3',label:'Day 3',title:'LOWER BODY',sub:'Quad Focus',focus:'Building leg volume without spinal loading.',type:'weights',exercises:[{name:'Leg Press',sets:4,reps:'8–10',note:"Don't let lower back round at the bottom."},{name:'Goblet Squat',sets:3,reps:'10–12',note:'Hold DB at chest height.'},{name:'Leg Extension',sets:3,reps:'12–15',note:'Squeeze at the top.'},{name:'Lying Leg Curl',sets:3,reps:'12–15',note:'Hips pressed into the pad.'},{name:'Standing DB Calf Raises',sets:4,reps:'12–15',note:'Full range of motion.'}]},
+    day4:{id:'day4',label:'Day 4',title:'PUSH',sub:'Chest Focus',focus:'Chest isolation and triceps hypertrophy.',type:'weights',exercises:[{name:'Incline Smith Machine Press',sets:4,reps:'8–10',note:'Focus on the upper chest.'},{name:'Machine Chest Press',sets:3,reps:'10–12',note:'Safer alternative to barbell.'},{name:'Dumbbell Fly',sets:3,reps:'12–15',note:'Slight bend in elbows; feel the stretch.'},{name:'Cable Lateral Raises',sets:3,reps:'12–15',note:'Constant tension on delts.'},{name:'Rope Triceps Pushdown',sets:3,reps:'10–12',note:'Flare the rope at the bottom.'},{name:'Overhead Cable Extension',sets:3,reps:'10–12',note:'Split stance for stability.'}]},
+    day5:{id:'day5',label:'Day 5',title:'PULL',sub:'Back + Biceps',focus:'Width, thickness, and arm development.',type:'weights',exercises:[{name:'Single-Arm Lat Pulldown',sets:4,reps:'8–10',note:'Pull with the elbow, not the hand.'},{name:'One-Arm DB Row',sets:3,reps:'8–10',note:'Bench supported.'},{name:'Seated Cable Row',sets:3,reps:'10–12',note:'V-bar or neutral grip.'},{name:'Face Pulls',sets:3,reps:'12–15',note:'Pull toward forehead; rotate externally.'},{name:'Hammer Curl',sets:3,reps:'10–12',note:'Elbows glued to your sides.'}]},
+    day6:{id:'day6',label:'Day 6',title:'LOWER BODY',sub:'Glutes + Hamstrings',focus:'Posterior chain development.',type:'weights',exercises:[{name:'Hip Thrust',sets:4,reps:'8–10',note:'Machine, Smith, or Barbell.'},{name:'Seated Leg Curl',sets:3,reps:'12–15',note:'Hard squeeze on the hamstrings.'},{name:'Walking DB Lunges',sets:3,reps:'10 / leg',note:'Moderate steps; torso slightly forward.'},{name:'Calf Raises',sets:4,reps:'12–15',note:'Full stretch at the bottom.'}]},
+    day7:{id:'day7',label:'Day 7',title:'RECOVERY',sub:'Active Rest',focus:'Mobility, rest, and mental reset.',type:'recovery',activities:[{name:'Light Walking',duration:'20–30 min',note:'Easy pace. Focus on breathing and posture.'},{name:'Stretching / Yoga',duration:'Variable',note:'Hip flexors, hamstrings, thoracic mobility.'}]}
+};
+
+let current='day1';
+const done={};
+
+function renderNav(){
+    document.getElementById('day-nav').innerHTML=Object.keys(DATA).map(k=>{
+        const d=DATA[k];
+        return `<button class="day-btn${k===current?' active':''}" onclick="setDay('${k}')">
+            <div class="day-btn-num">${d.label}</div>
+            <div class="day-btn-title">${d.title}</div>
+            <div class="day-btn-sub">${d.sub}</div>
+        </button>`;
+    }).join('');
+}
+
+function setDay(id){current=id;renderNav();renderContent();}
+
+function renderContent(){
+    const d=DATA[current];
+    const el=document.getElementById('day-content');
+    const hdr=`<div class="day-header">
+        <div>
+            <div class="day-title">${d.title}</div>
+            <div class="day-tags">
+                <span class="day-tag green">${d.sub}</span>
+                <span class="day-tag muted">${d.label}</span>
+            </div>
+        </div>
+        <div class="day-focus">${d.focus}</div>
+    </div>`;
+
+    let body='';
+    if(d.type==='weights'){
+        const total=d.exercises.length;
+        const cnt=countDone(current,total);
+        const pct=Math.round((cnt/total)*100);
+        body=`<div class="prog-bar-row">
+            <span class="prog-label">Session Progress</span>
+            <div class="prog-track"><div class="prog-fill" id="pf" style="width:${pct}%"></div></div>
+            <span class="prog-pct" id="pp">${cnt}/${total}</span>
+        </div>
+        <table class="ex-table">
+            <thead><tr><th>✓</th><th>Exercise</th><th>Sets</th><th>Reps</th><th class="ex-note-col">Notes</th></tr></thead>
+            <tbody>${d.exercises.map((ex,i)=>{
+                const isDone=done[`${current}-${i}`];
+                return `<tr class="${isDone?'row-done':''}" id="r-${current}-${i}">
+                    <td><input type="checkbox" class="cb" ${isDone?'checked':''} onchange="toggleRow('${current}',${i},${total})"></td>
+                    <td><div class="ex-name">${ex.name}</div><div class="ex-note-sm">${ex.note}</div></td>
+                    <td><span class="ex-sets">${ex.sets}</span></td>
+                    <td><span class="ex-reps">${ex.reps}</span></td>
+                    <td class="ex-note-col"><span class="ex-note">${ex.note}</span></td>
+                </tr>`;
+            }).join('')}</tbody>
+        </table>`;
+    } else if(d.type==='circuit'){
+        body=`<div class="circuit-wrap">`;
+        d.circuits.forEach((c,ci)=>{
+            body+=`<div class="circuit-label">${c.name}</div><div class="circuit-grid">`;
+            c.exercises.forEach((ex,i)=>{
+                const k=`c-${current}-${ci}-${i}`;
+                body+=`<div class="circ-card${done[k]?' done':''}" id="${k}">
+                    <input type="checkbox" class="cb" style="flex-shrink:0;margin-top:2px" ${done[k]?'checked':''} onchange="toggleCirc('${k}')">
+                    <div><div class="circ-name">${ex.name}</div><div class="circ-reps">${ex.reps}</div><div class="circ-note">${ex.note}</div></div>
+                </div>`;
+            });
+            body+=`</div>`;
+        });
+        if(d.cardio){
+            body+=`<div class="cardio-box">
+                <div class="cardio-title">🏃 ${d.cardio.title}</div>
+                <div class="cardio-opts">${d.cardio.options.map(o=>`<div class="cardio-opt"><div class="cardio-dot"></div>${o}</div>`).join('')}</div>
+            </div>`;
+        }
+        body+=`</div>`;
+    } else if(d.type==='recovery'){
+        body=`<div class="recovery-wrap"><div class="recovery-grid">${d.activities.map(a=>`
+            <div class="rec-card">
+                <div class="rec-emoji">${a.name.includes('Walk')?'🚶':'🧘'}</div>
+                <div class="rec-name">${a.name.toUpperCase()}</div>
+                <div class="rec-dur">${a.duration}</div>
+                ${a.note?`<div class="rec-note">${a.note}</div>`:''}
+            </div>`).join('')}</div></div>`;
+    }
+
+    el.innerHTML=hdr+`<div class="day-content">${body}</div>`;
+}
+
+function countDone(day,total){let c=0;for(let i=0;i<total;i++){if(done[`${day}-${i}`])c++;}return c;}
+
+window.toggleRow=function(day,idx,total){
+    const k=`${day}-${idx}`;
+    done[k]=!done[k];
+    const row=document.getElementById(`r-${k}`);
+    if(row)row.classList.toggle('row-done',!!done[k]);
+    const cnt=countDone(day,total);
+    const pf=document.getElementById('pf');
+    const pp=document.getElementById('pp');
+    if(pf)pf.style.width=`${Math.round((cnt/total)*100)}%`;
+    if(pp)pp.textContent=`${cnt}/${total}`;
+};
+
+window.toggleCirc=function(k){
+    done[k]=!done[k];
+    const card=document.getElementById(k);
+    if(card)card.classList.toggle('done',!!done[k]);
+};
+
+function initChart(){
+    const ctx=document.getElementById('volumeChart').getContext('2d');
+    const g=ctx.createLinearGradient(0,0,0,280);
+    g.addColorStop(0,'rgba(26,122,80,0.28)');
+    g.addColorStop(1,'rgba(26,122,80,0.02)');
+    new Chart(ctx,{
+        type:'bar',
+        data:{
+            labels:['Chest','Back','Legs','Shoulders','Arms','Core & Calves'],
+            datasets:[{label:'Sets / Week',data:[17,16,23,12,9,20],backgroundColor:g,borderColor:'rgba(26,122,80,0.85)',borderWidth:2,borderRadius:8,borderSkipped:false}]
+        },
+        options:{
+            responsive:true,maintainAspectRatio:false,
+            plugins:{
+                legend:{display:false},
+                tooltip:{backgroundColor:'#141210',titleFont:{family:"'Bebas Neue',sans-serif",size:16,weight:'400'},bodyFont:{family:"'JetBrains Mono',monospace",size:13},padding:14,displayColors:false,cornerRadius:8,callbacks:{label:c=>`${c.parsed.y} sets / week`}}
+            },
+            scales:{
+                y:{beginAtZero:true,grid:{color:'rgba(0,0,0,0.05)'},ticks:{color:'#9b948c',font:{family:"'JetBrains Mono',monospace",size:11}},title:{display:true,text:'Working Sets',color:'#9b948c',font:{family:"'JetBrains Mono',monospace",size:10}}},
+                x:{grid:{display:false},ticks:{color:'#5a5550',font:{family:"'Bebas Neue',sans-serif",size:14}}}
+            }
+        }
+    });
+}
+
+document.addEventListener('DOMContentLoaded',()=>{renderNav();renderContent();initChart();});
+</script>
+</body>
+</html>
